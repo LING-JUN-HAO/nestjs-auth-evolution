@@ -4,6 +4,7 @@ Minimal NestJS example for:
 
 - `POST /auth/signup`
 - `POST /auth/signin`
+- `POST /auth/refresh`
 - `GET /users/:id`
 - local authentication with `passport-local`
 - bearer authentication with `passport-jwt`
@@ -22,7 +23,7 @@ npm run start:dev
 ```
 
 MongoDB is expected at `MONGO_URI`. If you plan to start MongoDB with Docker later, this code is already wired for it.
-JWT signing uses `JWT_SECRET`.
+Access token signing uses `JWT_SECRET`, and refresh token signing uses `REFRESH_TOKEN_SECRET`.
 
 ## Request examples
 
@@ -50,6 +51,22 @@ curl -X POST http://localhost:3000/auth/signin \
     "password": "abc123456"
   }'
 ```
+
+Successful sign-in now returns both `access_token` and `refresh_token`.
+
+### Refresh Token
+
+Use the current `refresh_token` from `/auth/signin` or the previous refresh response.
+
+```bash
+curl -X POST http://localhost:3000/auth/refresh \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "refresh_token": "<refresh_token>"
+  }'
+```
+
+Each successful refresh rotates the refresh token. After a new `refresh_token` is issued, the previous one becomes invalid.
 
 ### Get User
 

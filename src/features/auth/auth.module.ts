@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, type JwtSignOptions } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 
 import { UserModule } from '../user';
@@ -17,12 +17,18 @@ import { LocalStrategy } from './strategies/local.strategy';
     UserModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        secret: configService.getOrThrow<string>('auth.jwtSecret'),
-        signOptions: {
-          expiresIn: '60s',
-        },
-      }),
+      useFactory: (configService: ConfigService) => {
+        const jwtExpiresIn = configService.getOrThrow<string>(
+          'auth.jwtExpiresIn',
+        ) as JwtSignOptions['expiresIn'];
+
+        return {
+          secret: configService.getOrThrow<string>('auth.jwtSecret'),
+          signOptions: {
+            expiresIn: jwtExpiresIn,
+          },
+        };
+      },
     }),
   ],
   controllers: [AuthController],

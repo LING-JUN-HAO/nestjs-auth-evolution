@@ -31,11 +31,27 @@ export class User {
       hash: { type: String, required: true },
       salt: { type: String, required: true },
     }),
+    _id: false,
     required: true,
   })
   password: {
     hash: string;
     salt: string;
+  };
+
+  @Prop({
+    type: raw({
+      hash: { type: String, required: true },
+      salt: { type: String, required: true },
+      expiresAt: { type: Date, required: true },
+    }),
+    _id: false,
+    required: false,
+  })
+  refreshToken?: {
+    hash: string;
+    salt: string;
+    expiresAt: Date;
   };
 }
 

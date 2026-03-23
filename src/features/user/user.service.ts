@@ -44,4 +44,20 @@ export class UserService {
   findUser(filter: FilterQuery<UserDocument>) {
     return this.userModel.findOne(filter).exec();
   }
+
+  async updateRefreshToken(
+    userId: string,
+    refreshToken: {
+      hash: string;
+      salt: string;
+      expiresAt: Date;
+    } | null,
+  ) {
+    await this.userModel
+      .updateOne(
+        { _id: userId },
+        refreshToken ? { $set: { refreshToken } } : { $unset: { refreshToken: "" } },
+      )
+      .exec();
+  }
 }
